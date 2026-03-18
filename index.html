@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>NetraOS — TMC Treasurer 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=SF+Pro+Display:wght@300;400;600;700&family=Nunito:wght@400;600;700;800;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --pink:#ff6b9d;--orange:#ff9a3c;--yellow:#ffd93d;--green:#34c759;
+  --blue:#007aff;--purple:#bf5af2;--cyan:#32ade6;--red:#ff3b30;
+  --dark:#1c1c1e;--darker:#000;--mid:#2c2c2e;--light:#3a3a3c;
+  --glass:rgba(255,255,255,0.08);--glass2:rgba(255,255,255,0.12);
+  --glass-border:rgba(255,255,255,0.14);
+  --text:#ffffff;--text2:#ebebf5;--muted:rgba(235,235,245,0.6);--muted2:rgba(235,235,245,0.3);
+  --safe-bottom:env(safe-area-inset-bottom,16px);
+  --safe-top:env(safe-area-inset-top,0px);
+}
+html,body{width:100%;height:100%;overflow:hidden;user-select:none;touch-action:manipulation;background:#000}
+body{font-family:'Nunito',sans-serif;color:var(--text);display:flex;flex-direction:column;position:fixed;inset:0;max-width:430px;margin:0 auto}
+
+/* ─── PHONE FRAME ─── */
+#phone{position:relative;width:100%;height:100%;display:flex;flex-direction:column;overflow:hidden;border-radius:0;background:#000}
+@media(min-width:430px){
+  #phone{border-radius:52px;box-shadow:0 0 0 12px #1a1a1a,0 0 0 14px #2a2a2a,0 0 60px rgba(0,0,0,0.9);margin-top:20px;height:calc(100vh - 40px)}
+}
+
+/* ─── WALLPAPER ─── */
+#wallpaper{position:absolute;inset:0;z-index:0;background:linear-gradient(170deg,#0a0015 0%,#120830 30%,#0d1f4a 60%,#060e20 100%);overflow:hidden}
+.orb{position:absolute;border-radius:50%;filter:blur(60px);opacity:0.45;animation:drift var(--d) ease-in-out infinite alternate}
+@keyframes drift{0%{transform:translate(0,0)}100%{transform:translate(var(--tx),var(--ty))}}
+.o1{width:280px;height:280px;background:radial-gradient(circle,#5e17eb,transparent);top:-80px;left:-60px;--d:11s;--tx:40px;--ty:30px}
+.o2{width:220px;height:220px;background:radial-gradient(circle,#c62a87,transparent);top:35%;right:-50px;--d:9s;--tx:-35px;--ty:45px}
+.o3{width:200px;height:200px;background:radial-gradient(circle,#1a6eda,transparent);bottom:-30px;left:25%;--d:14s;--tx:25px;--ty:-25px}
+
+/* ─── NOTCH / DYNAMIC ISLAND ─── */
+#notch{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:120px;height:34px;background:#000;border-radius:20px;z-index:200}
+
+/* ─── STATUS BAR ─── */
+#statusbar{position:relative;z-index:100;height:50px;display:flex;align-items:flex-end;justify-content:space-between;padding:0 28px 6px;flex-shrink:0}
+.sb-time{font-size:17px;font-weight:700;color:#fff;letter-spacing:-0.3px;font-family:'Nunito',sans-serif}
+.sb-right{display:flex;gap:6px;align-items:center}
+.sb-icon{font-size:12px}
+.sb-signal{display:flex;gap:1.5px;align-items:flex-end}
+.sb-bar{background:#fff;border-radius:1px;width:3px}
+
+/* ─── SCRATCH SCREEN ─── */
+#scratchScreen{position:absolute;inset:0;z-index:900;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(160deg,#0a0015,#120830,#0d1f4a);padding:24px}
+.scratch-top{text-align:center;margin-bottom:32px}
+.scratch-eyebrow{font-size:11px;font-weight:800;letter-spacing:4px;text-transform:uppercase;color:var(--purple);margin-bottom:10px}
+.scratch-headline{font-size:26px;font-weight:900;line-height:1.2;margin-bottom:8px}
+.scratch-headline span{background:linear-gradient(135deg,var(--cyan),var(--purple),var(--pink));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.scratch-sub{font-size:13px;color:var(--muted);line-height:1.6}
+
+/* SCRATCH CARD */
+.scratch-card-wrap{position:relative;width:280px;height:160px;border-radius:20px;overflow:hidden;box-shadow:0 16px 50px rgba(0,0,0,0.6),0 0 0 1px rgba(255,255,255,0.08);flex-shrink:0}
+.scratch-reveal{position:absolute;inset:0;background:linear-gradient(135deg,#1a0533,#0d1b4b);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border-radius:20px}
+.reveal-emoji{font-size:48px;filter:drop-shadow(0 0 20px rgba(199,125,255,0.8));animation:revealPulse 2s ease-in-out infinite}
+@keyframes revealPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+.reveal-text{font-size:28px;font-weight:900;background:linear-gradient(135deg,var(--yellow),var(--orange));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;letter-spacing:2px}
+.reveal-sub{font-size:12px;color:var(--muted);font-weight:700;letter-spacing:1px}
+canvas#scratchCanvas{position:absolute;inset:0;border-radius:20px;cursor:crosshair;touch-action:none}
+
+.scratch-hint{margin-top:20px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.hint-text{font-size:13px;color:var(--muted);font-weight:700}
+.hint-finger{font-size:28px;animation:fingerBounce 1.5s ease-in-out infinite}
+@keyframes fingerBounce{0%,100%{transform:translateY(0) rotate(-20deg)}50%{transform:translateY(-8px) rotate(-20deg)}}
+.scratch-progress{width:200px;height:4px;background:rgba(255,255,255,0.1);border-radius:2px;overflow:hidden;margin-top:4px}
+.scratch-prog-fill{height:100%;background:linear-gradient(90deg,var(--purple),var(--pink));width:0%;transition:width 0.3s;border-radius:2px}
+
+.scratch-continue{margin-top:24px;padding:14px 40px;background:linear-gradient(135deg,var(--purple),var(--pink));border:none;color:#fff;font-family:'Nunito',sans-serif;font-size:15px;font-weight:900;border-radius:14px;cursor:pointer;opacity:0;transition:opacity 0.5s,transform 0.2s;transform:translateY(10px);letter-spacing:0.3px;box-shadow:0 8px 24px rgba(191,90,242,0.4)}
+.scratch-continue.show{opacity:1;transform:translateY(0)}
+.scratch-continue:active{transform:scale(0.96)}
+
+/* ─── LOCK SCREEN ─── */
+#lockScreen{position:absolute;inset:0;z-index:800;display:none;flex-direction:column;align-items:center}
+.lock-time{font-size:68px;font-weight:200;letter-spacing:-2px;margin-top:60px;text-align:center;font-family:'Nunito',sans-serif}
+.lock-date{font-size:16px;font-weight:600;color:rgba(255,255,255,0.7);text-align:center;margin-top:4px}
+.lock-notification{background:rgba(30,30,40,0.75);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,0.1);border-radius:16px;padding:14px 16px;margin:24px 20px 0;display:flex;gap:12px;align-items:flex-start}
+.ln-icon{font-size:24px;flex-shrink:0}
+.ln-app{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:3px}
+.ln-title{font-size:14px;font-weight:700}
+.ln-body{font-size:13px;color:var(--muted);line-height:1.5;margin-top:2px}
+.lock-swipe{position:absolute;bottom:calc(30px + var(--safe-bottom));left:0;right:0;text-align:center;font-size:13px;color:rgba(255,255,255,0.55);font-weight:600;letter-spacing:0.5px;animation:fadeInOut 2s ease-in-out infinite}
+@keyframes fadeInOut{0%,100%{opacity:0.4}50%{opacity:1}}
+.lock-swipe-arrow{font-size:20px;display:block;margin-bottom:4px;animation:arrowUp 1.5s ease-in-out infinite}
+@keyframes arrowUp{0%,100%{transform:translateY(4px);opacity:0.4}50%{transform:translateY(-2px);opacity:1}}
+
+/* ─── HOME ─── */
+#homeScreen{position:absolute;inset:0;z-index:10;display:none;flex-direction:column}
+
+/* WALLPAPER BLUR ON HOME */
+.home-wp{position:absolute;inset:0;background:inherit}
+
+/* HOME STATUS */
+#homeStatus{position:relative;z-index:10;height:50px;display:flex;align-items:flex-end;justify-content:space-between;padding:0 28px 6px;flex-shrink:0}
+
+/* APP ICONS GRID */
+.home-content{position:relative;z-index:10;flex:1;padding:16px 24px 8px;overflow:hidden;display:flex;flex-direction:column;gap:0}
+
+/* HERO WIDGET */
+.hero-widget{background:rgba(20,20,35,0.7);backdrop-filter:blur(20px);border:1px solid var(--glass-border);border-radius:22px;padding:16px;margin-bottom:16px;display:flex;align-items:center;gap:14px;box-shadow:0 4px 20px rgba(0,0,0,0.4)}
+.hw-avatar{width:52px;height:52px;border-radius:16px;background:linear-gradient(135deg,var(--purple),var(--pink),var(--orange));display:flex;align-items:center;justify-content:center;font-size:26px;flex-shrink:0;box-shadow:0 0 20px rgba(191,90,242,0.4)}
+.hw-name{font-size:16px;font-weight:900;letter-spacing:-0.3px}
+.hw-role{font-size:11px;color:var(--muted);margin-top:2px;line-height:1.4}
+.hw-badge{background:linear-gradient(135deg,var(--purple),var(--blue));border-radius:999px;padding:3px 10px;font-size:10px;font-weight:800;color:#fff;margin-top:5px;display:inline-block;letter-spacing:0.5px}
+
+/* APP GRID */
+.app-pages{flex:1;overflow:hidden}
+.app-page{display:grid;grid-template-columns:repeat(4,1fr);gap:20px 8px;padding:0 4px}
+.app-icon{display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer}
+.app-icon:active .aicon-inner{transform:scale(0.85)}
+.aicon-inner{width:60px;height:60px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:26px;transition:transform 0.12s cubic-bezier(0.34,1.56,0.64,1);position:relative;overflow:hidden;box-shadow:0 4px 14px rgba(0,0,0,0.4)}
+.aicon-inner::after{content:'';position:absolute;inset:0;background:linear-gradient(160deg,rgba(255,255,255,0.18) 0%,transparent 50%);border-radius:14px}
+.aicon-label{font-size:10px;font-weight:600;color:#fff;text-align:center;text-shadow:0 1px 3px rgba(0,0,0,0.7);line-height:1.2;max-width:64px}
+
+/* PAGE DOTS */
+.page-dots{display:flex;justify-content:center;gap:6px;padding:10px 0}
+.page-dot{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,0.3);transition:all 0.3s}
+.page-dot.active{background:#fff;width:18px;border-radius:3px}
+
+/* DOCK */
+#dock{position:relative;z-index:10;padding:10px 20px calc(10px + var(--safe-bottom));display:flex;justify-content:space-around}
+.dock-wrap{background:rgba(30,30,40,0.72);backdrop-filter:blur(30px);border:1px solid rgba(255,255,255,0.1);border-radius:26px;padding:10px 16px;display:flex;gap:8px;justify-content:space-around;flex:1}
+.dock-icon{display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;min-width:52px}
+.dock-icon:active .aicon-inner{transform:scale(0.85)}
+
+/* ─── SHEETS ─── */
+.sheet-overlay{position:absolute;inset:0;z-index:500;background:rgba(0,0,0,0);transition:background 0.3s;pointer-events:none;border-radius:inherit}
+.sheet-overlay.open{background:rgba(0,0,0,0.5);pointer-events:all}
+.sheet{position:absolute;bottom:0;left:0;right:0;z-index:501;background:#1c1c1e;border-top-left-radius:24px;border-top-right-radius:24px;border-top:1px solid rgba(255,255,255,0.1);transform:translateY(100%);transition:transform 0.4s cubic-bezier(0.32,0.72,0,1);max-height:87%;display:flex;flex-direction:column;padding-bottom:calc(8px + var(--safe-bottom))}
+.sheet.open{transform:translateY(0)}
+.sheet-handle{width:36px;height:5px;background:rgba(255,255,255,0.22);border-radius:3px;margin:10px auto 0;flex-shrink:0}
+.sheet-hdr{display:flex;align-items:center;justify-content:space-between;padding:14px 20px 12px;flex-shrink:0}
+.sheet-title{font-size:18px;font-weight:800;letter-spacing:-0.3px}
+.sheet-x{width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,0.1);display:flex;align-items:center;justify-content:center;font-size:13px;cursor:pointer;color:var(--muted);font-weight:700}
+.sheet-x:active{background:rgba(255,255,255,0.2)}
+.sheet-scroll{flex:1;overflow-y:auto;padding:0 16px 16px;scrollbar-width:none}
+.sheet-scroll::-webkit-scrollbar{display:none}
+
+/* CARDS */
+.ios-card{background:#2c2c2e;border-radius:14px;padding:14px;margin-bottom:10px;transition:background 0.15s}
+.ios-card:active{background:#3a3a3c}
+.ios-card-accent{border-left:3px solid var(--card-color,var(--purple))}
+.card-icon-row{font-size:26px;margin-bottom:8px}
+.card-h{font-size:15px;font-weight:800;margin-bottom:4px;letter-spacing:-0.2px}
+.card-p{font-size:13px;color:var(--muted);line-height:1.65}
+.ios-badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:10px;font-weight:700;margin-top:6px}
+.tag-row{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.ios-tag{background:rgba(255,255,255,0.08);border-radius:7px;padding:3px 9px;font-size:10px;font-weight:700;color:rgba(255,255,255,0.8)}
+.fix-chip{display:inline-block;background:rgba(52,199,89,0.12);color:var(--green);border:1px solid rgba(52,199,89,0.2);border-radius:7px;padding:3px 9px;font-size:10px;font-weight:700;margin-top:5px}
+.section-sep{height:1px;background:rgba(255,255,255,0.08);margin:14px 0}
+.sec-lbl{font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+
+/* GOAL CARDS */
+.goal-card{background:#2c2c2e;border-radius:16px;padding:16px;margin-bottom:10px;position:relative;overflow:hidden;border:1px solid rgba(255,255,255,0.06)}
+.goal-num-bg{position:absolute;right:10px;top:4px;font-size:52px;font-weight:900;opacity:0.07;font-family:'JetBrains Mono',monospace;line-height:1}
+.goal-lbl{font-size:9px;font-weight:800;letter-spacing:3px;text-transform:uppercase;margin-bottom:6px}
+.goal-h{font-size:16px;font-weight:900;margin-bottom:5px;letter-spacing:-0.3px}
+.goal-p{font-size:13px;color:var(--muted);line-height:1.6;position:relative}
+
+/* BUDGET SIM */
+.budget-hero-num{font-size:34px;font-weight:900;text-align:center;background:linear-gradient(135deg,var(--green),var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:2px}
+.budget-hero-sub{font-size:12px;color:var(--muted);text-align:center;margin-bottom:16px}
+.slider-card{background:#2c2c2e;border-radius:14px;padding:12px 14px;margin-bottom:8px}
+.slider-lbl{display:flex;justify-content:space-between;font-size:12px;font-weight:700;margin-bottom:6px;color:var(--text2)}
+.slider-v{font-weight:900}
+input[type=range]{width:100%;-webkit-appearance:none;height:4px;border-radius:2px;background:rgba(255,255,255,0.1);outline:none;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,0.4);cursor:pointer}
+.mini-bar{height:6px;background:rgba(255,255,255,0.06);border-radius:3px;overflow:hidden;margin-top:6px}
+.mini-bar-fill{height:100%;border-radius:3px;transition:width 0.7s cubic-bezier(0.4,0,0.2,1)}
+.sim-tip{background:#2c2c2e;border-radius:12px;padding:11px 14px;font-size:12px;color:var(--muted);text-align:center;line-height:1.5;margin-top:4px}
+
+/* ABOUT */
+.about-hero-wrap{text-align:center;padding:8px 0 16px}
+.about-avatar-big{font-size:60px;margin-bottom:10px;filter:drop-shadow(0 0 20px rgba(191,90,242,0.4))}
+.about-nm{font-size:24px;font-weight:900;letter-spacing:-0.5px}
+.about-course{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.5}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.stat-box{background:#2c2c2e;border-radius:14px;padding:12px;text-align:center}
+.stat-n{font-size:28px;font-weight:900;background:linear-gradient(135deg,var(--pink),var(--purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.stat-l{font-size:10px;color:var(--muted);margin-top:2px;font-weight:600}
+.quote-ios{margin-top:10px;padding:14px;background:#2c2c2e;border-radius:14px;font-size:13px;font-style:italic;line-height:1.7;text-align:center;color:var(--text2);border-left:3px solid var(--purple)}
+.chip-row{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.chip{padding:5px 12px;border-radius:999px;font-size:11px;font-weight:700}
+
+/* PLEDGES */
+.pledge-big-card{border-radius:18px;padding:18px;margin-bottom:10px;border:1px solid rgba(255,255,255,0.06)}
+.pbc-icon{font-size:32px;margin-bottom:10px}
+.pbc-h{font-size:17px;font-weight:900;margin-bottom:6px;letter-spacing:-0.3px}
+.pbc-p{font-size:13px;color:var(--muted);line-height:1.65}
+.vote-big-btn{width:100%;padding:16px;border-radius:14px;background:linear-gradient(135deg,var(--purple),var(--blue));border:none;color:#fff;font-family:'Nunito',sans-serif;font-size:16px;font-weight:900;cursor:pointer;letter-spacing:0.3px;box-shadow:0 6px 20px rgba(0,122,255,0.35);transition:transform 0.15s;margin-top:4px;position:relative;overflow:hidden}
+.vote-big-btn::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,0.15),transparent)}
+.vote-big-btn:active{transform:scale(0.97)}
+
+/* TOAST */
+#toast{position:absolute;top:60px;left:50%;transform:translateX(-50%) translateY(-16px);z-index:9000;background:rgba(30,30,40,0.9);backdrop-filter:blur(20px);border:1px solid var(--glass-border);border-radius:30px;padding:9px 18px;font-size:13px;font-weight:700;white-space:nowrap;opacity:0;transition:all 0.3s;pointer-events:none}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* TRANSITIONS */
+.fade-out{animation:fadeOut 0.5s forwards}
+.fade-in{animation:fadeIn 0.5s forwards}
+@keyframes fadeOut{to{opacity:0;pointer-events:none}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+</style>
+</head>
+<body>
+<div id="phone">
+
+<!-- WALLPAPER -->
+<div id="wallpaper"><div class="o1 orb"></div><div class="o2 orb"></div><div class="o3 orb"></div></div>
+
+<!-- NOTCH -->
+<div id="notch"></div>
+
+<!-- STATUS BAR (shared) -->
+<div id="statusbar">
+  <div class="sb-time" id="sbTime">9:41</div>
+  <div class="sb-right">
+    <div class="sb-signal"><div class="sb-bar" style="height:4px"></div><div class="sb-bar" style="height:7px"></div><div class="sb-bar" style="height:10px"></div><div class="sb-bar" style="height:13px"></div></div>
+    <span class="sb-icon">📶</span>
+    <span class="sb-icon">🔋</span>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════
+     SCRATCH SCREEN
+════════════════════════════════ -->
+<div id="scratchScreen">
+  <div class="scratch-top">
+    <div class="scratch-eyebrow">TMC Elections 2026</div>
+    <div class="scratch-headline">Netra Vasoya is<br>running for <span>something big.</span></div>
+    <div class="scratch-sub">Scratch the card below to find out<br>which position he's standing for.</div>
+  </div>
+
+  <div class="scratch-card-wrap">
+    <!-- REVEAL LAYER (behind) -->
+    <div class="scratch-reveal">
+      <div class="reveal-emoji">💰</div>
+      <div class="reveal-text">TREASURER</div>
+      <div class="reveal-sub">The Management Club · 2026–27</div>
+    </div>
+    <!-- SCRATCH CANVAS (on top) -->
+    <canvas id="scratchCanvas"></canvas>
+  </div>
+
+  <div class="scratch-hint">
+    <div class="hint-finger">👆</div>
+    <div class="hint-text">Scratch to reveal</div>
+    <div class="scratch-progress"><div class="scratch-prog-fill" id="progFill"></div></div>
+  </div>
+
+  <button class="scratch-continue" id="scratchBtn" onclick="goToLock()">
+    Continue to NetraOS →
+  </button>
+</div>
+
+<!-- ═══════════════════════════════
+     LOCK SCREEN
+════════════════════════════════ -->
+<div id="lockScreen">
+  <div class="lock-time" id="lockTime">9:41</div>
+  <div class="lock-date" id="lockDate">Wednesday, March 18</div>
+
+  <div class="lock-notification">
+    <div class="ln-icon">📋</div>
+    <div>
+      <div class="ln-app">TMC · Manifesto</div>
+      <div class="ln-title">Netra Vasoya is running for Treasurer</div>
+      <div class="ln-body">Tap to explore his track record, goals, and financial vision for The Management Club.</div>
+    </div>
+  </div>
+
+  <div class="lock-swipe">
+    <span class="lock-swipe-arrow">↑</span>
+    Swipe up to unlock
+  </div>
+</div>
+
+<!-- ═══════════════════════════════
+     HOME SCREEN
+════════════════════════════════ -->
+<div id="homeScreen">
+
+  <!-- STATUS -->
+  <div id="homeStatus" style="position:relative;z-index:10;height:50px;display:flex;align-items:flex-end;justify-content:space-between;padding:0 28px 6px;flex-shrink:0">
+    <div class="sb-time" id="homeTime">9:41</div>
+    <div class="sb-right">
+      <div class="sb-signal"><div class="sb-bar" style="height:4px"></div><div class="sb-bar" style="height:7px"></div><div class="sb-bar" style="height:10px"></div><div class="sb-bar" style="height:13px"></div></div>
+      <span class="sb-icon">🔋</span>
+    </div>
+  </div>
+
+  <!-- HERO WIDGET -->
+  <div style="position:relative;z-index:10;padding:4px 18px 0">
+    <div class="hero-widget">
+      <div class="hw-avatar">👨‍💼</div>
+      <div>
+        <div class="hw-name">Netra Vasoya</div>
+        <div class="hw-role">IMBA · 2nd Year · Family Business & Entrepreneurship</div>
+        <div class="hw-badge">🏦 TMC Treasurer Candidate</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- APP GRID -->
+  <div style="position:relative;z-index:10;flex:1;padding:6px 18px 0">
+    <div class="app-page">
+      <div class="app-icon" onclick="openSheet('track')">
+        <div class="aicon-inner" style="background:linear-gradient(145deg,#b8860b,#ffd700)">🏆</div>
+        <div class="aicon-label">Track Record</div>
+      </div>
+      <div class="app-icon" onclick="openSheet('roadmap')">
+        <div class="aicon-inner" style="background:linear-gradient(145deg,#1a6b3a,#34c759)">🗺️</div>
+        <div class="aicon-label">Roadmap</div>
+      </div>
+      <div class="app-icon" onclick="openSheet('analysis')">
+        <div class="aicon-inner" style="background:linear-gradient(145deg,#1a3d8a,#007aff)">🔬</div>
+        <div class="aicon-label">Analysis</div>
+      </div>
+      <div class="app-icon" onclick="openSheet('budget')">
+        <div class="aicon-inner" style="background:linear-gradient(145deg,#8a3a00,#ff9a3c)">💰</div>
+        <div class="aicon-label">Budget Sim</div>
+      </div>
+      <div class="app-icon" onclick="openSheet('about')">
+        <div class="aicon-inner" style="background:linear-gradient(145deg,#6b0040,#ff6b9d)">👤</div>
+        <div class="aicon-label">About Netra</div>
+      </div>
+      <div class="app-icon" onclick="openSheet('pledge')">
+        <div class="aicon-inner" style="background:linear-gradient(145deg,#4a0080,#bf5af2)">📋</div>
+        <div class="aicon-label">Pledges</div>
+      </div>
+      <div class="app-icon" onclick="openSheet('analysis')">
+        <div class="aicon-inner" style="background:linear-gradient(145deg,#005f5f,#32ade6)">📊</div>
+        <div class="aicon-label">Finance</div>
+      </div>
+      <div class="app-icon" onclick="showToast('🗳️ Vote Netra Vasoya for Treasurer!')">
+        <div class="aicon-inner" style="background:linear-gradient(145deg,#8a0000,#ff3b30)">🗳️</div>
+        <div class="aicon-label">Vote Now</div>
+      </div>
+    </div>
+    <div class="page-dots" style="margin-top:16px"><div class="page-dot active"></div><div class="page-dot"></div></div>
+  </div>
+
+  <!-- DOCK -->
+  <div id="dock" style="position:relative;z-index:10;padding:8px 18px calc(12px + var(--safe-bottom))">
+    <div class="dock-wrap">
+      <div class="dock-icon" onclick="openSheet('track')">
+        <div class="aicon-inner" style="background:linear-gradient(145deg,#b8860b,#ffd700);width:52px;height:52px;border-radius:13px">🏆</div>
+        <div class="aicon-label" style="font-size:9px">Record</div>
+      </div>
+      <div class="dock-icon" onclick="openSheet('roadmap')">
+        <div class="aicon-inner" style="background:linear-gradient(145deg,#1a6b3a,#34c759);width:52px;height:52px;border-radius:13px">🗺️</div>
+        <div class="aicon-label" style="font-size:9px">Goals</div>
+      </div>
+      <div class="dock-icon" onclick="openSheet('budget')">
+        <div class="aicon-inner" style="background:linear-gradient(145deg,#8a3a00,#ff9a3c);width:52px;height:52px;border-radius:13px">💰</div>
+        <div class="aicon-label" style="font-size:9px">Budget</div>
+      </div>
+      <div class="dock-icon" onclick="openSheet('pledge')">
+        <div class="aicon-inner" style="background:linear-gradient(145deg,#4a0080,#bf5af2);width:52px;height:52px;border-radius:13px">📋</div>
+        <div class="aicon-label" style="font-size:9px">Pledges</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SHEET OVERLAY -->
+  <div class="sheet-overlay" id="overlay" onclick="closeSheet()"></div>
+
+  <!-- TRACK RECORD SHEET -->
+  <div class="sheet" id="sheet-track">
+    <div class="sheet-handle"></div>
+    <div class="sheet-hdr"><div class="sheet-title">🏆 Track Record</div><div class="sheet-x" onclick="closeSheet()">✕</div></div>
+    <div class="sheet-scroll">
+      <div class="sec-lbl">What Netra Shipped This Year</div>
+      <div class="ios-card ios-card-accent" style="--card-color:var(--purple)"><div class="card-icon-row">📱</div><div class="card-h">Head — Social Media, Photography & Video</div><div class="card-p">Owned TMC's entire digital identity. Built a consistent content pipeline — every event captured, every post intentional. Brand stewardship, not just content creation.</div><span class="ios-badge" style="background:rgba(191,90,242,0.12);color:var(--purple);border:1px solid rgba(191,90,242,0.25)">2025–26</span></div>
+      <div class="ios-card ios-card-accent" style="--card-color:var(--yellow)"><div class="card-icon-row">⚡</div><div class="card-h">Event Head — Bloomberg</div><div class="card-p">Led end-to-end planning and execution. Cross-functional team coordination, vendor management, on-day logistics. Delivered under real pressure.</div><span class="ios-badge" style="background:rgba(255,217,61,0.12);color:var(--yellow);border:1px solid rgba(255,217,61,0.25)">Leadership 2025–26</span></div>
+      <div class="ios-card ios-card-accent" style="--card-color:var(--cyan)"><div class="card-icon-row">🎨</div><div class="card-h">Event Head — Prism</div><div class="card-p">Event Head in Year 1. Proved early that he leads, not just participates. Built real understanding of how TMC events come together.</div><span class="ios-badge" style="background:rgba(50,173,230,0.12);color:var(--cyan);border:1px solid rgba(50,173,230,0.25)">Leadership 2024–25</span></div>
+      <div class="ios-card ios-card-accent" style="--card-color:var(--green)"><div class="card-icon-row">🏃</div><div class="card-h">On-Ground at Almost Every TMC Event</div><div class="card-p">From Treasure Hunt to the final event — not just for his defined role. Logistics, setup, support. Has seen TMC's operations from every angle, including how budget decisions play out on the ground.</div><span class="ios-badge" style="background:rgba(52,199,89,0.12);color:var(--green);border:1px solid rgba(52,199,89,0.25)">All Year</span></div>
+      <div class="ios-card ios-card-accent" style="--card-color:var(--pink)"><div class="card-icon-row">🤝</div><div class="card-h">MCCS & Cross-Club Collaboration</div><div class="card-p">Contributed beyond TMC's own events. Cross-team work sharpened understanding of how resources — time, money, people — need coordination across teams.</div><span class="ios-badge" style="background:rgba(255,107,157,0.12);color:var(--pink);border:1px solid rgba(255,107,157,0.25)">Multi-Club</span></div>
+    </div>
+  </div>
+
+  <!-- ROADMAP SHEET -->
+  <div class="sheet" id="sheet-roadmap">
+    <div class="sheet-handle"></div>
+    <div class="sheet-hdr"><div class="sheet-title">🗺️ Roadmap — 3 Goals</div><div class="sheet-x" onclick="closeSheet()">✕</div></div>
+    <div class="sheet-scroll">
+      <div class="sec-lbl">What Netra Will Deliver as Treasurer</div>
+      <div class="goal-card" style="border-color:rgba(50,173,230,0.2)"><div class="goal-num-bg">01</div><div class="goal-lbl" style="color:var(--cyan)">Goal One · Transparency</div><div class="goal-h">Live Budget Dashboard</div><div class="goal-p">Every rupee in, every rupee out — visible to ALL TMC members in a live shared sheet. No more black-box finances. Post-event reports after every event. Quarterly open Q&A sessions.</div><div class="tag-row"><span class="ios-tag">📊 Live Google Sheet</span><span class="ios-tag">📋 Post-event reports</span><span class="ios-tag">🗣️ Quarterly Q&A</span></div></div>
+      <div class="goal-card" style="border-color:rgba(191,90,242,0.2)"><div class="goal-num-bg">02</div><div class="goal-lbl" style="color:var(--purple)">Goal Two · Resilience</div><div class="goal-h">Contingency Reserve Fund</div><div class="goal-p">15% of annual budget locked as a financial cushion. OB-approved access only. Rolls over each semester so it grows. No event should ever get squeezed by a last-minute cost overrun.</div><div class="tag-row"><span class="ios-tag">🛡️ 15% of budget</span><span class="ios-tag">✅ OB-approved</span><span class="ios-tag">🔄 Rolls over</span></div></div>
+      <div class="goal-card" style="border-color:rgba(255,154,60,0.2)"><div class="goal-num-bg">03</div><div class="goal-lbl" style="color:var(--orange)">Goal Three · Revenue</div><div class="goal-h">Sponsorship Pipeline</div><div class="goal-p">Bronze, Silver, Gold tiers. Branded decks. Alumni + fintech outreach. A club that only spends will always be constrained — time to fix the revenue side.</div><div class="tag-row"><span class="ios-tag">💼 Tiered packages</span><span class="ios-tag">🎓 Alumni outreach</span><span class="ios-tag">📈 ROI tracking</span></div></div>
+    </div>
+  </div>
+
+  <!-- ANALYSIS SHEET -->
+  <div class="sheet" id="sheet-analysis">
+    <div class="sheet-handle"></div>
+    <div class="sheet-hdr"><div class="sheet-title">🔬 Analysis</div><div class="sheet-x" onclick="closeSheet()">✕</div></div>
+    <div class="sheet-scroll">
+      <div class="sec-lbl" style="color:var(--green)">✅ What's Working</div>
+      <div class="ios-card ios-card-accent" style="--card-color:var(--green)"><div class="card-icon-row">⚡</div><div class="card-h">Strong Execution Culture</div><div class="card-p">Events consistently deliver despite financial friction. The team's energy is a genuine asset — the financial systems just need to match it.</div></div>
+      <div class="ios-card ios-card-accent" style="--card-color:var(--cyan)"><div class="card-icon-row">🤝</div><div class="card-h">Cross-Functional Collaboration</div><div class="card-p">Members go beyond their roles to fill gaps. A strong foundation to build structured financial processes on top of.</div></div>
+      <div class="ios-card ios-card-accent" style="--card-color:var(--yellow)"><div class="card-icon-row">🙌</div><div class="card-h">High Member Participation</div><div class="card-p">Genuine club investment from the community. Members who care are more likely to engage with transparent financial processes.</div></div>
+      <div class="section-sep"></div>
+      <div class="sec-lbl" style="color:var(--red)">🔧 What Needs Fixing</div>
+      <div class="ios-card ios-card-accent" style="--card-color:var(--red)"><div class="card-icon-row">🐌</div><div class="card-h">Reimbursements Are Too Slow</div><div class="card-p">Members wait weeks for money spent out of pocket. It erodes trust and discourages contribution.</div><div class="fix-chip">→ Fix: 48-hour turnaround SOP with digital tracking</div></div>
+      <div class="ios-card ios-card-accent" style="--card-color:var(--orange)"><div class="card-icon-row">💸</div><div class="card-h">Some Events Are Underfunded</div><div class="card-p">Event teams hit a wall mid-execution with no buffer. No team should be set up to fail.</div><div class="fix-chip">→ Fix: Mandatory pre-event budget reviews</div></div>
+      <div class="ios-card ios-card-accent" style="--card-color:var(--purple)"><div class="card-icon-row">🌑</div><div class="card-h">Zero Visibility Into Finances</div><div class="card-p">Most members have no idea where club money goes. A missed opportunity for trust-building.</div><div class="fix-chip">→ Fix: Live dashboard + quarterly budget briefs</div></div>
+    </div>
+  </div>
+
+  <!-- BUDGET SIM SHEET -->
+  <div class="sheet" id="sheet-budget">
+    <div class="sheet-handle"></div>
+    <div class="sheet-hdr"><div class="sheet-title">💰 Budget Simulator</div><div class="sheet-x" onclick="closeSheet()">✕</div></div>
+    <div class="sheet-scroll">
+      <div class="budget-hero-num">₹1,00,000</div>
+      <div class="budget-hero-sub">Total TMC Budget — slide to see Netra's allocation</div>
+      <div id="budgetBars"></div>
+      <div class="slider-card"><div class="slider-lbl"><span>🎉 Events & Experiences</span><span class="slider-v" id="sv0" style="color:var(--cyan)">40%</span></div><input type="range" min="10" max="60" value="40" id="sl0" oninput="updateBudget()"><div class="mini-bar"><div class="mini-bar-fill" id="mb0" style="background:var(--cyan)"></div></div></div>
+      <div class="slider-card"><div class="slider-lbl"><span>🛡️ Contingency Reserve</span><span class="slider-v" id="sv1" style="color:var(--purple)">15%</span></div><input type="range" min="5" max="30" value="15" id="sl1" oninput="updateBudget()"><div class="mini-bar"><div class="mini-bar-fill" id="mb1" style="background:var(--purple)"></div></div></div>
+      <div class="slider-card"><div class="slider-lbl"><span>🎤 Speakers & Guests</span><span class="slider-v" id="sv2" style="color:var(--pink)">25%</span></div><input type="range" min="5" max="40" value="25" id="sl2" oninput="updateBudget()"><div class="mini-bar"><div class="mini-bar-fill" id="mb2" style="background:var(--pink)"></div></div></div>
+      <div class="slider-card"><div class="slider-lbl"><span>📣 Marketing</span><span class="slider-v" id="sv3" style="color:var(--yellow)">20%</span></div><input type="range" min="5" max="30" value="20" id="sl3" oninput="updateBudget()"><div class="mini-bar"><div class="mini-bar-fill" id="mb3" style="background:var(--yellow)"></div></div></div>
+      <div class="sim-tip" id="simTip">Netra's rule: always fund the reserve first. A club with a buffer can dream bigger. 💡</div>
+    </div>
+  </div>
+
+  <!-- ABOUT SHEET -->
+  <div class="sheet" id="sheet-about">
+    <div class="sheet-handle"></div>
+    <div class="sheet-hdr"><div class="sheet-title">👤 About Netra</div><div class="sheet-x" onclick="closeSheet()">✕</div></div>
+    <div class="sheet-scroll">
+      <div class="about-hero-wrap">
+        <div class="about-avatar-big">👨‍💼</div>
+        <div class="about-nm">Netra Vasoya</div>
+        <div class="about-course">IMBA (Family Business & Entrepreneurship)<br>2nd Year · Ahmedabad University · AMSoM</div>
+      </div>
+      <div class="stat-grid">
+        <div class="stat-box"><div class="stat-n">2</div><div class="stat-l">Years in TMC</div></div>
+        <div class="stat-box"><div class="stat-n">2×</div><div class="stat-l">Event Head</div></div>
+        <div class="stat-box"><div class="stat-n">3</div><div class="stat-l">Clear Goals</div></div>
+        <div class="stat-box"><div class="stat-n">∞</div><div class="stat-l">Commitment</div></div>
+      </div>
+      <div class="sec-lbl">Background</div>
+      <div class="ios-card ios-card-accent" style="--card-color:var(--pink)"><div class="card-icon-row">🏭</div><div class="card-h">Family Business — Netra Hardware</div><div class="card-p">Furniture fittings manufacturer. Grew up watching real budgets, cash flows, and supplier negotiations at the dinner table. Finance isn't abstract for him — it's lived experience.</div></div>
+      <div class="sec-lbl" style="margin-top:12px">Also Active In</div>
+      <div class="chip-row">
+        <span class="chip" style="background:rgba(255,107,157,0.12);color:var(--pink)">TMC Member</span>
+        <span class="chip" style="background:rgba(50,173,230,0.12);color:var(--cyan)">AIESEC iGTa</span>
+        <span class="chip" style="background:rgba(255,217,61,0.12);color:var(--yellow)">Wealth Club Editor</span>
+        <span class="chip" style="background:rgba(52,199,89,0.12);color:var(--green)">Ex-School Captain</span>
+      </div>
+      <div class="quote-ios">"More than holding positions — I take pride in being someone the team could rely on. Present, proactive, and committed throughout."</div>
+    </div>
+  </div>
+
+  <!-- PLEDGES SHEET -->
+  <div class="sheet" id="sheet-pledge">
+    <div class="sheet-handle"></div>
+    <div class="sheet-hdr"><div class="sheet-title">📋 3 Pledges</div><div class="sheet-x" onclick="closeSheet()">✕</div></div>
+    <div class="sheet-scroll">
+      <div class="sec-lbl">What Netra Promises to Deliver</div>
+      <div class="pledge-big-card" style="background:linear-gradient(135deg,rgba(50,173,230,0.1),rgba(0,122,255,0.07));border-color:rgba(50,173,230,0.2)"><div class="pbc-icon">📊</div><div class="pbc-h">Full Transparency</div><div class="pbc-p">A live dashboard where every member can see exactly how TMC's money is spent — every event, every semester. No more black boxes.</div></div>
+      <div class="pledge-big-card" style="background:linear-gradient(135deg,rgba(191,90,242,0.1),rgba(255,107,157,0.07));border-color:rgba(191,90,242,0.2)"><div class="pbc-icon">🛡️</div><div class="pbc-h">Financial Safety Net</div><div class="pbc-p">A 15% contingency reserve so no event ever gets derailed by a last-minute budget crisis again. Peace of mind, built in.</div></div>
+      <div class="pledge-big-card" style="background:linear-gradient(135deg,rgba(255,154,60,0.1),rgba(255,217,61,0.07));border-color:rgba(255,154,60,0.2)"><div class="pbc-icon">💼</div><div class="pbc-h">Revenue Growth</div><div class="pbc-p">A proper sponsorship pipeline — so TMC stops being constrained by a fixed budget and starts growing its own revenue through brands and alumni.</div></div>
+      <button class="vote-big-btn" onclick="showToast('🗳️ Vote Netra Vasoya for TMC Treasurer!')">🗳️ Vote Netra for Treasurer</button>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast"></div>
+
+</div><!-- /homeScreen -->
+
+</div><!-- /phone -->
+
+<script>
+// ── CLOCK ──
+function tick(){
+  const n=new Date();
+  const h=n.getHours().toString().padStart(2,'0');
+  const m=n.getMinutes().toString().padStart(2,'0');
+  ['sbTime','lockTime','homeTime'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=h+':'+m;});
+  // lock date
+  const days=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  const months=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  const ld=document.getElementById('lockDate');
+  if(ld)ld.textContent=days[n.getDay()]+', '+months[n.getMonth()]+' '+n.getDate();
+}
+tick();setInterval(tick,10000);
+
+// ── SCRATCH CARD ──
+const canvas=document.getElementById('scratchCanvas');
+const ctx=canvas.getContext('2d');
+const wrap=document.querySelector('.scratch-card-wrap');
+
+function initScratch(){
+  canvas.width=wrap.offsetWidth;
+  canvas.height=wrap.offsetHeight;
+  // SCRATCH COVER — silver texture
+  const grad=ctx.createLinearGradient(0,0,canvas.width,canvas.height);
+  grad.addColorStop(0,'#8a8a9a');
+  grad.addColorStop(0.3,'#b0b0c0');
+  grad.addColorStop(0.6,'#9090a0');
+  grad.addColorStop(1,'#7a7a8a');
+  ctx.fillStyle=grad;
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+  // texture dots
+  for(let i=0;i<300;i++){
+    ctx.fillStyle=`rgba(${Math.random()>0.5?180:120},${Math.random()>0.5?180:120},${Math.random()>0.5?200:140},0.3)`;
+    ctx.beginPath();ctx.arc(Math.random()*canvas.width,Math.random()*canvas.height,Math.random()*2+0.5,0,Math.PI*2);ctx.fill();
+  }
+  // text on card
+  ctx.fillStyle='rgba(60,60,80,0.6)';
+  ctx.font='bold 15px Nunito, sans-serif';
+  ctx.textAlign='center';
+  ctx.fillText('✦ SCRATCH HERE ✦',canvas.width/2,canvas.height/2-10);
+  ctx.font='12px Nunito, sans-serif';
+  ctx.fillText('TMC Elections 2026',canvas.width/2,canvas.height/2+14);
+}
+
+let scratchedPx=0,totalPx=0,revealed=false;
+function getPos(e){
+  const r=canvas.getBoundingClientRect();
+  if(e.touches)return{x:e.touches[0].clientX-r.left,y:e.touches[0].clientY-r.top};
+  return{x:e.clientX-r.left,y:e.clientY-r.top};
+}
+function scratch(e){
+  e.preventDefault();
+  const {x,y}=getPos(e);
+  ctx.globalCompositeOperation='destination-out';
+  ctx.beginPath();
+  ctx.arc(x,y,22,0,Math.PI*2);
+  ctx.fill();
+  updateProgress();
+}
+function updateProgress(){
+  if(revealed)return;
+  const d=ctx.getImageData(0,0,canvas.width,canvas.height).data;
+  let cleared=0;
+  for(let i=3;i<d.length;i+=4)if(d[i]<128)cleared++;
+  const pct=Math.min(100,Math.round(cleared/(canvas.width*canvas.height)*100));
+  document.getElementById('progFill').style.width=pct+'%';
+  if(pct>55&&!revealed){
+    revealed=true;
+    // clear rest
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    document.getElementById('progFill').style.width='100%';
+    document.querySelector('.hint-text').textContent='🎉 You revealed it!';
+    document.querySelector('.hint-finger').style.display='none';
+    setTimeout(()=>{document.getElementById('scratchBtn').classList.add('show');},400);
+  }
+}
+
+let painting=false;
+canvas.addEventListener('mousedown',()=>painting=true);
+canvas.addEventListener('mousemove',e=>{if(painting)scratch(e);});
+canvas.addEventListener('mouseup',()=>painting=false);
+canvas.addEventListener('touchstart',e=>{painting=true;scratch(e);},{passive:false});
+canvas.addEventListener('touchmove',e=>{if(painting)scratch(e);},{passive:false});
+canvas.addEventListener('touchend',()=>painting=false);
+
+window.addEventListener('load',()=>{setTimeout(initScratch,100);});
+window.addEventListener('resize',initScratch);
+
+// ── NAVIGATION ──
+function goToLock(){
+  const sc=document.getElementById('scratchScreen');
+  sc.style.opacity='0';sc.style.transition='opacity 0.5s';
+  setTimeout(()=>{
+    sc.style.display='none';
+    const ls=document.getElementById('lockScreen');
+    ls.style.display='flex';ls.style.opacity='0';ls.style.transition='opacity 0.5s';
+    setTimeout(()=>ls.style.opacity='1',50);
+    // swipe up to unlock
+    let startY=0;
+    ls.addEventListener('touchstart',e=>{startY=e.touches[0].clientY;},{passive:true,once:false});
+    ls.addEventListener('touchend',e=>{if(startY-e.changedTouches[0].clientY>40)unlockHome();},{passive:true});
+    ls.addEventListener('click',unlockHome);
+  },500);
+}
+
+function unlockHome(){
+  const ls=document.getElementById('lockScreen');
+  ls.style.transform='translateY(-100%)';ls.style.transition='transform 0.5s cubic-bezier(0.32,0.72,0,1)';
+  setTimeout(()=>{
+    ls.style.display='none';
+    const hs=document.getElementById('homeScreen');
+    hs.style.display='flex';hs.style.flexDirection='column';hs.style.opacity='0';
+    setTimeout(()=>{hs.style.opacity='1';hs.style.transition='opacity 0.4s';},50);
+    updateBudget();
+  },500);
+}
+
+// ── SHEETS ──
+let currentSheet=null;
+function openSheet(id){
+  closeSheet(false);
+  currentSheet=id;
+  document.getElementById('sheet-'+id).classList.add('open');
+  document.getElementById('overlay').classList.add('open');
+  if(id==='budget')updateBudget();
+}
+function closeSheet(reset=true){
+  if(currentSheet){
+    document.getElementById('sheet-'+currentSheet).classList.remove('open');
+    document.getElementById('overlay').classList.remove('open');
+    currentSheet=null;
+  }
+}
+
+// Swipe down to close
+document.querySelectorAll('.sheet').forEach(s=>{
+  let sy=0;
+  s.addEventListener('touchstart',e=>{sy=e.touches[0].clientY;},{passive:true});
+  s.addEventListener('touchmove',e=>{if(e.touches[0].clientY-sy>70&&s.scrollTop===0)closeSheet();},{passive:true});
+});
+
+// ── TOAST ──
+let tTimer;
+function showToast(msg){
+  clearTimeout(tTimer);
+  const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');
+  tTimer=setTimeout(()=>t.classList.remove('show'),2800);
+}
+
+// ── BUDGET ──
+function updateBudget(){
+  const ids=['sl0','sl1','sl2','sl3'];
+  const vals=ids.map(i=>+(document.getElementById(i)||{value:0}).value);
+  const total=vals.reduce((a,b)=>a+b,0)||1;
+  const colors=['var(--cyan)','var(--purple)','var(--pink)','var(--yellow)'];
+  const names=['Events','Reserve','Speakers','Marketing'];
+  vals.forEach((v,i)=>{
+    const p=Math.round(v/total*100);
+    const el=document.getElementById('sv'+i);if(el)el.textContent=p+'%';
+    const mb=document.getElementById('mb'+i);if(mb)mb.style.width=p+'%';
+  });
+  // bars
+  const bars=document.getElementById('budgetBars');
+  if(!bars)return;
+  bars.innerHTML='';
+  vals.forEach((v,i)=>{
+    const p=Math.round(v/total*100);
+    const amt=Math.round(100000*v/total);
+    bars.innerHTML+=`<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid rgba(255,255,255,0.05)"><span style="font-size:12px;font-weight:700;color:rgba(235,235,245,0.7)">${names[i]}</span><span style="font-size:13px;font-weight:800;color:${colors[i]}">₹${amt.toLocaleString('en-IN')} (${p}%)</span></div>`;
+  });
+  const tip=document.getElementById('simTip');if(!tip)return;
+  const res=vals[1]/total;
+  if(res<0.08)tip.textContent='⚠️ Reserve too low! One bad quote could derail an event. Netra recommends at least 15%.';
+  else if(vals[0]/total>0.55)tip.textContent='🎉 Heavy on events — make sure that reserve stays healthy!';
+  else tip.textContent='✅ Solid allocation — close to how Netra plans to manage TMC finances. 💡';
+}
+</script>
+</div><!-- /phone -->
+</body>
+</html>
